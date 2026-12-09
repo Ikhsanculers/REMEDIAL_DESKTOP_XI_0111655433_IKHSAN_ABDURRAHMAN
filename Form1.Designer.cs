@@ -41,12 +41,6 @@
             this.btnSimpan = new System.Windows.Forms.Button();
             this.btnHapus = new System.Windows.Forms.Button();
             this.dgvAntrean = new System.Windows.Forms.DataGridView();
-            this.Kode = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.nama_pelanggan = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.nama_menu = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.jumlah = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.total_harga = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.status_ambil = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.label6 = new System.Windows.Forms.Label();
             this.txtCari = new System.Windows.Forms.TextBox();
             this.lblTotalAntrean = new System.Windows.Forms.Label();
@@ -151,6 +145,7 @@
             this.btnSimpan.TabIndex = 10;
             this.btnSimpan.Text = "Simpan";
             this.btnSimpan.UseVisualStyleBackColor = false;
+            this.btnSimpan.Click += new System.EventHandler(this.btnSimpan_Click_1);
             // 
             // btnHapus
             // 
@@ -161,61 +156,20 @@
             this.btnHapus.TabIndex = 11;
             this.btnHapus.Text = "Hapus";
             this.btnHapus.UseVisualStyleBackColor = false;
+            this.btnHapus.Click += new System.EventHandler(this.btnHapus_Click_1);
             // 
             // dgvAntrean
             // 
             this.dgvAntrean.AllowUserToAddRows = false;
             this.dgvAntrean.AllowUserToDeleteRows = false;
             this.dgvAntrean.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvAntrean.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.Kode,
-            this.nama_pelanggan,
-            this.nama_menu,
-            this.jumlah,
-            this.total_harga,
-            this.status_ambil});
             this.dgvAntrean.Location = new System.Drawing.Point(215, 55);
             this.dgvAntrean.Name = "dgvAntrean";
             this.dgvAntrean.ReadOnly = true;
             this.dgvAntrean.RowHeadersVisible = false;
             this.dgvAntrean.Size = new System.Drawing.Size(604, 305);
             this.dgvAntrean.TabIndex = 12;
-            // 
-            // Kode
-            // 
-            this.Kode.HeaderText = "Kode";
-            this.Kode.Name = "Kode";
-            this.Kode.ReadOnly = true;
-            // 
-            // nama_pelanggan
-            // 
-            this.nama_pelanggan.HeaderText = "Nama Pelanggan";
-            this.nama_pelanggan.Name = "nama_pelanggan";
-            this.nama_pelanggan.ReadOnly = true;
-            // 
-            // nama_menu
-            // 
-            this.nama_menu.HeaderText = "Nama Menu";
-            this.nama_menu.Name = "nama_menu";
-            this.nama_menu.ReadOnly = true;
-            // 
-            // jumlah
-            // 
-            this.jumlah.HeaderText = "Jumlah";
-            this.jumlah.Name = "jumlah";
-            this.jumlah.ReadOnly = true;
-            // 
-            // total_harga
-            // 
-            this.total_harga.HeaderText = "Total Harga";
-            this.total_harga.Name = "total_harga";
-            this.total_harga.ReadOnly = true;
-            // 
-            // status_ambil
-            // 
-            this.status_ambil.HeaderText = "Status Ambil";
-            this.status_ambil.Name = "status_ambil";
-            this.status_ambil.ReadOnly = true;
+            this.dgvAntrean.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvAntrean_CellClick_1);
             // 
             // label6
             // 
@@ -230,12 +184,11 @@
             // txtCari
             // 
             this.txtCari.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtCari.ForeColor = System.Drawing.SystemColors.ScrollBar;
+            this.txtCari.ForeColor = System.Drawing.SystemColors.InfoText;
             this.txtCari.Location = new System.Drawing.Point(215, 29);
             this.txtCari.Name = "txtCari";
             this.txtCari.Size = new System.Drawing.Size(186, 20);
             this.txtCari.TabIndex = 14;
-            this.txtCari.Text = "Search...";
             // 
             // lblTotalAntrean
             // 
@@ -249,7 +202,7 @@
             // lblTotalNilai
             // 
             this.lblTotalNilai.AutoSize = true;
-            this.lblTotalNilai.Location = new System.Drawing.Point(699, 32);
+            this.lblTotalNilai.Location = new System.Drawing.Point(212, 363);
             this.lblTotalNilai.Name = "lblTotalNilai";
             this.lblTotalNilai.Size = new System.Drawing.Size(67, 13);
             this.lblTotalNilai.TabIndex = 16;
@@ -265,6 +218,7 @@
             this.btnCari.TabIndex = 17;
             this.btnCari.Text = "Cari";
             this.btnCari.UseVisualStyleBackColor = false;
+            this.btnCari.Click += new System.EventHandler(this.btnCari_Click_1);
             // 
             // btnReset
             // 
@@ -276,6 +230,7 @@
             this.btnReset.TabIndex = 18;
             this.btnReset.Text = "Reset";
             this.btnReset.UseVisualStyleBackColor = false;
+            this.btnReset.Click += new System.EventHandler(this.btnReset_Click_1);
             // 
             // btnBersihkan
             // 
@@ -287,6 +242,7 @@
             this.btnBersihkan.TabIndex = 19;
             this.btnBersihkan.Text = "Bersihkan";
             this.btnBersihkan.UseVisualStyleBackColor = false;
+            this.btnBersihkan.Click += new System.EventHandler(this.btnBersihkan_Click_1);
             // 
             // Form1
             // 
@@ -344,12 +300,6 @@
         private System.Windows.Forms.Button btnCari;
         private System.Windows.Forms.Button btnReset;
         private System.Windows.Forms.Button btnBersihkan;
-        private System.Windows.Forms.DataGridViewTextBoxColumn Kode;
-        private System.Windows.Forms.DataGridViewTextBoxColumn nama_pelanggan;
-        private System.Windows.Forms.DataGridViewTextBoxColumn nama_menu;
-        private System.Windows.Forms.DataGridViewTextBoxColumn jumlah;
-        private System.Windows.Forms.DataGridViewTextBoxColumn total_harga;
-        private System.Windows.Forms.DataGridViewTextBoxColumn status_ambil;
     }
 }
 

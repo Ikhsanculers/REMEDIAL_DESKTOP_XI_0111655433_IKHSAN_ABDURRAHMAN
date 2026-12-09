@@ -24,65 +24,77 @@ namespace REMEDIAL_DESKTOP_XI_0111655433_IKHSAN_ABDURRAHMAN
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            TampilData();
+            LoadData();
         }
 
-        private void TampilData(string keyword = "")
+        private void LoadData(string keyword = "")
         {
             try
             {
                 using (MySqlConnection conn = new MySqlConnection(connStr))
                 {
                     conn.Open();
-                    string sql = "SELECT kode_antrean, nama_pelanggan, nama_menu, jumlah, total_harga, status_ambil FROM tb_antrean_kopi";
+                    string sql = "SELECT id_antrean, kode_antrean, nama_pelanggan, nama_menu, jumlah, total_harga, status_ambil " +
+                                 "FROM tb_antrean_kopi ";
 
                     if (!string.IsNullOrWhiteSpace(keyword))
                     {
-                        sql += " WHERE nama_pelanggan LIKE @keyword OR kode_antrean LIKE @keyword";
+                        sql += "WHERE nama_pelanggan LIKE @key OR kode_antrean LIKE @key ";
                     }
 
-                    sql += " ORDER BY id_antrean DESC";
+                    sql += "ORDER BY id_antrean DESC";
 
                     using (MySqlCommand cmd = new MySqlCommand(sql, conn))
                     {
                         if (!string.IsNullOrWhiteSpace(keyword))
                         {
-                            cmd.Parameters.AddWithValue("@keyword", "%" + keyword.Trim() + "%");
+                            cmd.Parameters.AddWithValue("@key", "%" + keyword.Trim() + "%");
                         }
 
-                        using (MySqlDataAdapter da = new MySqlDataAdapter(cmd))
+                        MySqlDataAdapter da = new MySqlDataAdapter(cmd);
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
+
+                        dgvAntrean.DataSource = dt;
+
+                        if (dgvAntrean.Columns["id_antrean"] != null)
+                            dgvAntrean.Columns["id_antrean"].Visible = false;
+
+                        dgvAntrean.Columns["kode_antrean"].HeaderText = "Kode Antrean";
+                        dgvAntrean.Columns["nama_pelanggan"].HeaderText = "Nama Pelanggan";
+                        dgvAntrean.Columns["nama_menu"].HeaderText = "Nama Menu";
+                        dgvAntrean.Columns["jumlah"].HeaderText = "Jumlah";
+                        dgvAntrean.Columns["total_harga"].HeaderText = "Total Harga";
+                        dgvAntrean.Columns["status_ambil"].HeaderText = "Status Ambil";
+
+                        dgvAntrean.Columns["total_harga"].DefaultCellStyle.Format = "N0";
+                        dgvAntrean.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+                        int totalAntrean = dt.Rows.Count;
+                        long totalNilai = 0;
+
+                        foreach (DataGridViewRow row in dgvAntrean.Rows)
                         {
-                            DataTable dt = new DataTable();
-                            da.Fill(dt);
+                            if (row.IsNewRow) continue;
 
-                            dgvAntrean.AutoGenerateColumns = false;
-                            dgvAntrean.AllowUserToAddRows = false;
-
-                            string[] namaKolom = { "kode_antrean", "nama_pelanggan", "nama_menu", "jumlah", "total_harga", "status_ambil" };
-                            for (int i = 0; i < dgvAntrean.Columns.Count && i < namaKolom.Length; i++)
+                            if (row.Cells["total_harga"].Value != null)
                             {
-                                if (string.IsNullOrEmpty(dgvAntrean.Columns[i].DataPropertyName))
-                                {
-                                    dgvAntrean.Columns[i].DataPropertyName = namaKolom[i];
-                                }
+                                totalNilai += Convert.ToInt64(row.Cells["total_harga"].Value);
                             }
 
-                            dgvAntrean.DataSource = dt;
-
-                            long totalNilai = 0;
-                            foreach (DataRow row in dt.Rows)
+                            string status = row.Cells["status_ambil"].Value?.ToString();
+                            if (status == "Menunggu")
                             {
-                                if (row["total_harga"] != DBNull.Value)
-                                {
-                                    totalNilai += Convert.ToInt64(row["total_harga"]);
-                                }
+                                row.DefaultCellStyle.BackColor = Color.LightYellow;
                             }
-
-                            lblTotalAntrean.Text = $"Total Antrean: {dt.Rows.Count} Data";
-                            lblTotalNilai.Text = $"Total Nilai: Rp {totalNilai.ToString("N0", new CultureInfo("id-ID"))}";
-
-                            WarnaiBarisStatus();
+                            else
+                            {
+                                row.DefaultCellStyle.BackColor = Color.White;
+                            }
                         }
+
+                        lblTotalAntrean.Text = $"Total Antrean: {totalAntrean} Data";
+                        lblTotalNilai.Text = $"Total Nilai: Rp {totalNilai:N0}";
                     }
                 }
             }
@@ -90,30 +102,6 @@ namespace REMEDIAL_DESKTOP_XI_0111655433_IKHSAN_ABDURRAHMAN
             {
                 MessageBox.Show("Gagal memuat data: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-
-        private void WarnaiBarisStatus()
-        {
-            foreach (DataGridViewRow row in dgvAntrean.Rows)
-            {
-                if (row.IsNewRow) continue;
-
-                string status = row.Cells["status_ambil"].Value?.ToString() ?? "";
-                if (status == "Menunggu")
-                {
-                    row.DefaultCellStyle.BackColor = Color.LightYellow;
-                }
-                else if (status == "Sudah Diambil")
-                {
-                    row.DefaultCellStyle.BackColor = Color.White;
-                }
-            }
-        }
-
-        private void dgvAntrean_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
-        {
-            WarnaiBarisStatus();
         }
 
         private void BersihkanInput()
@@ -128,7 +116,7 @@ namespace REMEDIAL_DESKTOP_XI_0111655433_IKHSAN_ABDURRAHMAN
             txtKodeAntrean.Focus();
         }
 
-        private void btnSimpan_Click(object sender, EventArgs e)
+        private void btnSimpan_Click_1(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtKodeAntrean.Text) ||
                 string.IsNullOrWhiteSpace(txtNamaPelanggan.Text) ||
@@ -152,49 +140,43 @@ namespace REMEDIAL_DESKTOP_XI_0111655433_IKHSAN_ABDURRAHMAN
                 using (MySqlConnection conn = new MySqlConnection(connStr))
                 {
                     conn.Open();
+                    string sql = "INSERT INTO tb_antrean_kopi (kode_antrean, nama_pelanggan, nama_menu, jumlah, total_harga, status_ambil) " +
+                                 "VALUES (@kode, @pelanggan, @menu, @jumlah, @harga, 'Menunggu')";
 
-                    string cekSql = "SELECT COUNT(*) FROM tb_antrean_kopi WHERE kode_antrean = @kode";
-                    using (MySqlCommand cekCmd = new MySqlCommand(cekSql, conn))
-                    {
-                        cekCmd.Parameters.AddWithValue("@kode", txtKodeAntrean.Text.Trim());
-                        int count = Convert.ToInt32(cekCmd.ExecuteScalar());
-                        if (count > 0)
-                        {
-                            MessageBox.Show("Kode antrean sudah terdaftar !", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                            return;
-                        }
-                    }
-
-                    string insertSql = @"INSERT INTO tb_antrean_kopi (kode_antrean, nama_pelanggan, nama_menu, jumlah, total_harga, status_ambil) 
-                                         VALUES (@kode, @pelanggan, @menu, @jumlah, @total, 'Menunggu')";
-
-                    using (MySqlCommand cmd = new MySqlCommand(insertSql, conn))
+                    using (MySqlCommand cmd = new MySqlCommand(sql, conn))
                     {
                         cmd.Parameters.AddWithValue("@kode", txtKodeAntrean.Text.Trim());
                         cmd.Parameters.AddWithValue("@pelanggan", txtNamaPelanggan.Text.Trim());
                         cmd.Parameters.AddWithValue("@menu", txtNamaMenu.Text.Trim());
                         cmd.Parameters.AddWithValue("@jumlah", jumlah);
-                        cmd.Parameters.AddWithValue("@total", totalHarga);
+                        cmd.Parameters.AddWithValue("@harga", totalHarga);
 
                         cmd.ExecuteNonQuery();
                     }
-
-                    MessageBox.Show("Data antrean berhasil ditambahkan !", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    BersihkanInput();
-                    TampilData();
                 }
+
+                MessageBox.Show("Data antrean berhasil ditambahkan !", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                BersihkanInput();
+                LoadData();
             }
-            catch (MySqlException ex) when (ex.Number == 1062)
+            catch (MySqlException ex)
             {
-                MessageBox.Show("Kode antrean sudah terdaftar !", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (ex.Number == 1062)
+                {
+                    MessageBox.Show("Kode antrean sudah terdaftar !", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    MessageBox.Show("Terjadi kesalahan database: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Terjadi kesalahan saat menyimpan data: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Terjadi kesalahan: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void dgvAntrean_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvAntrean_CellClick_1(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
             {
@@ -202,11 +184,16 @@ namespace REMEDIAL_DESKTOP_XI_0111655433_IKHSAN_ABDURRAHMAN
                 if (row.Cells["id_antrean"].Value != null && row.Cells["id_antrean"].Value != DBNull.Value)
                 {
                     selectedId = Convert.ToInt32(row.Cells["id_antrean"].Value);
+                    txtKodeAntrean.Text = row.Cells["kode_antrean"].Value?.ToString() ?? "";
+                    txtNamaPelanggan.Text = row.Cells["nama_pelanggan"].Value?.ToString() ?? "";
+                    txtNamaMenu.Text = row.Cells["nama_menu"].Value?.ToString() ?? "";
+                    txtJumlah.Text = row.Cells["jumlah"].Value?.ToString() ?? "";
+                    txtTotalHarga.Text = row.Cells["total_harga"].Value?.ToString() ?? "";
                 }
             }
         }
 
-        private void btnHapus_Click(object sender, EventArgs e)
+        private void btnHapus_Click_1(object sender, EventArgs e)
         {
             if (selectedId == -1)
             {
@@ -214,17 +201,23 @@ namespace REMEDIAL_DESKTOP_XI_0111655433_IKHSAN_ABDURRAHMAN
                 return;
             }
 
-            DialogResult konfirmasi = MessageBox.Show("Apakah Anda yakin ingin menghapus antrean ini ?", "Konfirmasi Hapus", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            DialogResult konfirmasi = MessageBox.Show(
+                "Apakah Anda yakin ingin menghapus antrean ini ?",
+                "Konfirmasi Hapus",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+
             if (konfirmasi == DialogResult.Yes)
             {
                 try
                 {
                     using (MySqlConnection conn = new MySqlConnection(connStr))
-
                     {
                         conn.Open();
-                        string deleteSql = "DELETE FROM tb_antrean_kopi WHERE id_antrean = @id";
-                        using (MySqlCommand cmd = new MySqlCommand(deleteSql, conn))
+                        string sql = "DELETE FROM tb_antrean_kopi WHERE id_antrean = @id";
+
+                        using (MySqlCommand cmd = new MySqlCommand(sql, conn))
                         {
                             cmd.Parameters.AddWithValue("@id", selectedId);
                             cmd.ExecuteNonQuery();
@@ -233,7 +226,7 @@ namespace REMEDIAL_DESKTOP_XI_0111655433_IKHSAN_ABDURRAHMAN
 
                     MessageBox.Show("Data antrean berhasil dihapus !", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     BersihkanInput();
-                    TampilData();
+                    LoadData();
                 }
                 catch (Exception ex)
                 {
@@ -242,20 +235,20 @@ namespace REMEDIAL_DESKTOP_XI_0111655433_IKHSAN_ABDURRAHMAN
             }
         }
 
-        private void btnBersihkan_Click(object sender, EventArgs e)
+        private void btnBersihkan_Click_1(object sender, EventArgs e)
         {
             BersihkanInput();
         }
 
-        private void btnCari_Click(object sender, EventArgs e)
+        private void btnCari_Click_1(object sender, EventArgs e)
         {
-            TampilData(txtCari.Text);
+            LoadData(txtCari.Text);
         }
 
-        private void btnReset_Click(object sender, EventArgs e)
+        private void btnReset_Click_1(object sender, EventArgs e)
         {
             txtCari.Clear();
-            TampilData();
+            LoadData();
         }
     }
 }
